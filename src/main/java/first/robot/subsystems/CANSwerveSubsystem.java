@@ -107,34 +107,12 @@ public class CANSwerveSubsystem extends SubsystemBase {
     // rotPower: power of rotation, -1 to 1
     // direction: a Rotation2d obj
 
-    Rotation2d flAngle;
-    Rotation2d frAngle;
-    Rotation2d blAngle;
-    Rotation2d brAngle;
-
     //turn rotPower to an angle
     double turnAngle = rotPower * 45;
+    
+    Rotation2d frAngle = new Rotation2d(direction.getDegrees() + );
+    Rotation2d brAngle;
 
-     // if the left front wheel is in the front
-    if (closestAngle(direction, new Rotation2d(135.0)) >= 90.0)
-    {
-        flAngle = new Rotation2d(direction.getDegrees() + turnAngle);
-    }
-    // if it's in the back
-    else
-    {
-        flAngle = new Rotation2d(direction.getDegrees() - turnAngle);
-    }
-    // if the left back wheel is in the front
-    if (closestAngle(direction, new Rotation2d(225.0)) > 90.0)
-    {
-        blAngle = new Rotation2d(direction.getDegrees() + turnAngle);
-    }
-    // if it's in the back
-    else
-    {
-        blAngle = new Rotation2d(direction.getDegrees() - turnAngle);
-    }
     // if the right front wheel is in the front
     if (closestAngle(direction, new Rotation2d(45.0)) > 90.0)
     {
@@ -156,29 +134,29 @@ public class CANSwerveSubsystem extends SubsystemBase {
         brAngle = new Rotation2d(direction.getDegrees() + turnAngle);
     }
 
-    frontLeft.setDesiredVelocity(new SwerveModuleVelocity(transPower * MAX_DRIVE_SPEED, flAngle));
-    frontRight.setDesiredVelocity(new SwerveModuleVelocity(transPower * MAX_DRIVE_SPEED, frAngle));
+    // turnAngle is added if left front wheel is in front, subtracted if in back
+    frontLeft.setDesiredVelocity(new SwerveModuleVelocity(/* power */ transPower * MAX_DRIVE_SPEED, /* angle */ new Rotation2d(
+      direction.getDegrees() + (closestAngle(direction, new Rotation2d(135)) >= 90.0 ? 1.0 : -1.0) * turnAngle
+    )));
+
+    backLeft.setDesiredVelocity(new SwerveModuleVelocity(/* power */ transPower * MAX_DRIVE_SPEED, /* angle */ new Rotation2d(
+      direction.getDegrees() + (closestAngle(direction, new Rotation2d(225)) > 90.0 ? 1.0 : -1.0) * turnAngle
+    )));
     backLeft.setDesiredVelocity(new SwerveModuleVelocity(transPower * MAX_DRIVE_SPEED, blAngle));
     backRight.setDesiredVelocity(new SwerveModuleVelocity(transPower * MAX_DRIVE_SPEED, brAngle));
 
+    // TODO: this
   }
 
   public SwerveModulePosition getPostion(SwerveModules module) {
     return getModuleFromEnum(module).getPosition();
   }
+
   public SwerveModuleVelocity getVelocity(SwerveModules module) {
     return getModuleFromEnum(module).getVelocity();
   }
+
   public void setVector(SwerveModules module, SwerveModuleVelocity vector) {
     getModuleFromEnum(module).setDesiredVelocity(vector);
   }
-
-  public void setAdjustedVelocity(SwerveModules module, double angle, double strength, double rx) {
-    // vel + omega * perpendicular distance to origin
-    Translation2d pos = getModuleTranslation2d(module);
-    double vx = Math.cos(angle) * strength;
-    double vy = Math.sin(angle) * strength;
-    //vx += 
-  }
-  
 }
